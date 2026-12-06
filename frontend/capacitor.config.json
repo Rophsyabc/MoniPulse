@@ -1,0 +1,8 @@
+{
+  "appId": "com.nairaexpenses.tracker",
+  "appName": "NairaExpense",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

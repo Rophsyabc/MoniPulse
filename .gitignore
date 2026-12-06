@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.log
+.DS_Store
+
+# Capacitor Android build & synced web assets
+frontend/android/.gradle/
+frontend/android/app/build/
+frontend/android/app/src/main/assets/public/
+frontend/android/capacitor-cordova-android-plugins/
+frontend/android/build/
+frontend/android/captures/
+frontend/android/local.properties
+*.apk
+*.aab
+*.keystore

@@ -1,0 +1,16 @@
+[Unit]
+Description=NairaExpense (MoniPulse) Node.js API
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/monipulse/backend
+EnvironmentFile=/opt/monipulse/backend/.env
+ExecStart=/usr/bin/node /opt/monipulse/backend/src/server.js
+Restart=always
+RestartSec=5
+User=monipulse
+Group=monipulse
+
+[Install]
+WantedBy=multi-user.target

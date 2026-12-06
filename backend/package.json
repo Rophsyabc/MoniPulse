@@ -1,0 +1,27 @@
+{
+  "name": "naira-expense-backend",
+  "version": "1.0.0",
+  "description": "Node.js Express API for NairaExpense with PostgreSQL, Argon2id, JWT, AES-256-GCM, Mono Connect v2, and Gemini 2.5 Flash categorization.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:migrate": "node src/scripts/applySchema.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "argon2": "^0.41.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jose": "^6.0.8",
+    "pg": "^8.13.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
