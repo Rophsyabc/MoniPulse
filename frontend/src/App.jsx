@@ -9,9 +9,10 @@ import CashExpenseModal from './components/CashExpenseModal';
 import BudgetPanel from './components/BudgetPanel';
 import LinkedAccountsSection from './components/LinkedAccountsSection';
 
-const MONO_PUBLIC_KEY = import.meta.env.VITE_MONO_PUBLIC_KEY;
+const INITIAL_MONO_PUBLIC_KEY = import.meta.env.VITE_MONO_PUBLIC_KEY || '';
 
 export default function App() {
+  const [monoPublicKey, setMonoPublicKey] = useState(INITIAL_MONO_PUBLIC_KEY);
   const [sessionReady, setSessionReady] = useState(false);
   const [token, setToken] = useState('');
   const [userEmail, setUserEmail] = useState('');
@@ -77,6 +78,17 @@ export default function App() {
   }, [handleLogout]);
 
   useEffect(() => {
+    if (!monoPublicKey) {
+      fetch(`${API_URL}/api/config`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data?.monoPublicKey) setMonoPublicKey(data.monoPublicKey);
+        })
+        .catch(() => {});
+    }
+  }, [monoPublicKey]);
+
+  useEffect(() => {
     if (token) {
       refreshAllData();
     }
@@ -116,13 +128,13 @@ export default function App() {
       setStatusMsg('Mono Connect SDK could not be initialized');
       return;
     }
-    if (!MONO_PUBLIC_KEY) {
-      setStatusMsg('Configure VITE_MONO_PUBLIC_KEY in frontend/.env first');
+    if (!monoPublicKey) {
+      setStatusMsg('Configure VITE_MONO_PUBLIC_KEY or MONO_PUBLIC_KEY first');
       return;
     }
 
     const monoInstance = new ConnectCtor({
-      key: MONO_PUBLIC_KEY,
+      key: monoPublicKey,
       scope: 'auth',
       ...(userEmail
         ? {

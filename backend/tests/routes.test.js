@@ -302,8 +302,19 @@ describe('Backend API integration routes', () => {
   });
 
   it('registers, logs in, refreshes tokens, and rejects invalid credentials', async () => {
+    const root = await fetch(`${baseUrl}/`);
+    assert.equal(root.status, 200);
+    const rootJson = await root.json();
+    assert.equal(rootJson.status, 'ok');
+
     const health = await fetch(`${baseUrl}/health`);
     assert.equal(health.status, 200);
+
+    process.env.VITE_MONO_PUBLIC_KEY = 'test_pk_runtime_123';
+    const cfgRes = await fetch(`${baseUrl}/api/config`);
+    assert.equal(cfgRes.status, 200);
+    const cfgJson = await cfgRes.json();
+    assert.equal(cfgJson.monoPublicKey, 'test_pk_runtime_123');
 
     const regRes = await fetch(`${baseUrl}/api/auth/register`, {
       method: 'POST',
@@ -454,5 +465,35 @@ describe('Backend API integration routes', () => {
     const selfTx = mockDb.transactions.find((t) => t.mono_tx_id === 'tx_kuda_self_1');
     assert.equal(selfTx.is_internal_transfer, true);
     assert.equal(selfTx.category, 'Internal Transfer');
+  });
+
+  it('serves built frontend SPA on / when staticDir contains index.html and 404 JSON on unknown /api routes', async () => {
+    const fs = await import('node:fs');
+    const os = await import('node:os');
+    const path = await import('node:path');
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'monipulse-static-'));
+    fs.writeFileSync(path.join(tmpDir, 'index.html'), '<!doctype html><title>NairaExpense</title>');
+
+    const spaApp = createApp({ dbPool: mockDb, staticDir: tmpDir });
+    const spaServer = http.createServer(spaApp);
+    await new Promise((resolve) => spaServer.listen(0, '127.0.0.1', resolve));
+
+    try {
+      const { port } = spaServer.address();
+      const spaBase = `http://127.0.0.1:${port}`;
+
+      const homeRes = await fetch(`${spaBase}/`);
+      assert.equal(homeRes.status, 200);
+      const html = await homeRes.text();
+      assert.ok(html.includes('NairaExpense'));
+
+      const missingApi = await fetch(`${spaBase}/api/does-not-exist`);
+      assert.equal(missingApi.status, 404);
+      const missingJson = await missingApi.json();
+      assert.equal(missingJson.error, 'API route not found');
+    } finally {
+      await new Promise((resolve) => spaServer.close(resolve));
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

@@ -1,6 +1,21 @@
+import { Capacitor } from '@capacitor/core';
 import { clearSession, getSession, saveSession } from './tokenStorage';
 
-export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+function resolveApiUrl() {
+  const configured = import.meta.env.VITE_API_URL;
+  if (configured) return configured.replace(/\/+$/, '');
+
+  if (!Capacitor.isNativePlatform() && typeof window !== 'undefined') {
+    const { hostname } = window.location;
+    if (hostname !== 'localhost' && hostname !== '127.0.0.1') {
+      return '';
+    }
+  }
+
+  return 'http://localhost:4000';
+}
+
+export const API_URL = resolveApiUrl();
 
 let inflightRefresh = null;
 
